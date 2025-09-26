@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Pixel Border Collision (Safe)</title>
+  <title>Pixel Border Collision (Optimized)</title>
   <style>
     body { margin: 0; overflow: hidden; }
     canvas { display: block; }
@@ -20,23 +20,25 @@
   let pixel = { x: canvas.width / 2, y: canvas.height / 2, size: 20, speed: 5 };
   let bgColor = "white";
 
-  // cooldown in ms
   const colorCooldown = 500; 
   let lastColorChange = 0;
 
-  function draw() {
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.fillStyle = "black";
-    ctx.fillRect(pixel.x, pixel.y, pixel.size, pixel.size);
-  }
+  const keys = {};
+  document.addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; });
+  document.addEventListener("keyup",   e => { keys[e.key.toLowerCase()] = false; });
 
   function randomColor() {
     return `rgb(${Math.floor(Math.random()*256)},${Math.floor(Math.random()*256)},${Math.floor(Math.random()*256)})`;
   }
 
   function update() {
+    let oldX = pixel.x, oldY = pixel.y;
+
+    if (keys['w']) pixel.y -= pixel.speed;
+    if (keys['s']) pixel.y += pixel.speed;
+    if (keys['a']) pixel.x -= pixel.speed;
+    if (keys['d']) pixel.x += pixel.speed;
+
     let hitBorder = false;
 
     if (pixel.x < 0) { pixel.x = 0; hitBorder = true; }
@@ -48,29 +50,31 @@
       bgColor = randomColor();
       lastColorChange = Date.now();
     }
+
+    // only redraw if position changed or color updated
+    if (oldX !== pixel.x || oldY !== pixel.y || hitBorder) {
+      draw();
+    }
   }
 
-  const keys = {};
-  document.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
-  document.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+  function draw() {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  function gameLoop() {
-    if (keys['w']) pixel.y -= pixel.speed;
-    if (keys['s']) pixel.y += pixel.speed;
-    if (keys['a']) pixel.x -= pixel.speed;
-    if (keys['d']) pixel.x += pixel.speed;
-
-    update();
-    draw();
-    requestAnimationFrame(gameLoop);
+    ctx.fillStyle = "black";
+    ctx.fillRect(pixel.x, pixel.y, pixel.size, pixel.size);
   }
 
-  gameLoop();
+  // run at 30 FPS instead of 60+
+  setInterval(update, 1000 / 30);
 
   window.addEventListener("resize", () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    draw();
   });
+
+  draw();
 </script>
 </body>
 </html>
