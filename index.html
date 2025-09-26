@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pixel Border Collision</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+<script>
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let pixel = { x: canvas.width / 2, y: canvas.height / 2, size: 20, speed: 5 };
+  let bgColor = "white";
+
+  function draw() {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "black";
+    ctx.fillRect(pixel.x, pixel.y, pixel.size, pixel.size);
+  }
+
+  function randomColor() {
+    return `rgb(${Math.floor(Math.random()*256)},${Math.floor(Math.random()*256)},${Math.floor(Math.random()*256)})`;
+  }
+
+  function update() {
+    let hitBorder = false;
+
+    if (pixel.x < 0) { pixel.x = 0; hitBorder = true; }
+    if (pixel.y < 0) { pixel.y = 0; hitBorder = true; }
+    if (pixel.x + pixel.size > canvas.width) { pixel.x = canvas.width - pixel.size; hitBorder = true; }
+    if (pixel.y + pixel.size > canvas.height) { pixel.y = canvas.height - pixel.size; hitBorder = true; }
+
+    if (hitBorder) bgColor = randomColor();
+  }
+
+  const keys = {};
+  document.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
+  document.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+  function gameLoop() {
+    if (keys['w']) pixel.y -= pixel.speed;
+    if (keys['s']) pixel.y += pixel.speed;
+    if (keys['a']) pixel.x -= pixel.speed;
+    if (keys['d']) pixel.x += pixel.speed;
+
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+  }
+
+  gameLoop();
+
+  window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>
