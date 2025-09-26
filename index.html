@@ -2,15 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Pixel Border Collision</title>
+  <title>Pixel Border Collision (Safe)</title>
   <style>
-    body {
-      margin: 0;
-      overflow: hidden;
-    }
-    canvas {
-      display: block;
-    }
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
   </style>
 </head>
 <body>
@@ -24,6 +19,10 @@
 
   let pixel = { x: canvas.width / 2, y: canvas.height / 2, size: 20, speed: 5 };
   let bgColor = "white";
+
+  // cooldown in ms
+  const colorCooldown = 500; 
+  let lastColorChange = 0;
 
   function draw() {
     ctx.fillStyle = bgColor;
@@ -45,7 +44,10 @@
     if (pixel.x + pixel.size > canvas.width) { pixel.x = canvas.width - pixel.size; hitBorder = true; }
     if (pixel.y + pixel.size > canvas.height) { pixel.y = canvas.height - pixel.size; hitBorder = true; }
 
-    if (hitBorder) bgColor = randomColor();
+    if (hitBorder && Date.now() - lastColorChange > colorCooldown) {
+      bgColor = randomColor();
+      lastColorChange = Date.now();
+    }
   }
 
   const keys = {};
